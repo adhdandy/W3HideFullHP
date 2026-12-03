@@ -2,6 +2,14 @@
 
 Forked from [W3ManaBars](https://github.com/Hr0ffT/W3ManaBars) by Hr0ffT.
 
+- **1.2** - Supports 1.26a and 1.28.5 as well as 1.27b.
+
+    - Added verified `CStatBar` vtable and HP fraction addresses for Game.dll 1.26.0.6401 and 1.28.5.7680, alongside
+      the existing 1.27.1.7085 entry.
+    - The HP fraction function for each new build was found by disassembling `CStatBar::SetUnit` and following its
+      type 5 jump-table entry; all three read unit life (vtable `+0x12C`) and max life (vtable `+0x130`).
+    - No new settings. `HideAbovePercent` and `Debug` are unchanged.
+
 - **1.1** - Works together with W3ManaBars.
 
     - Fix: with the upstream W3ManaBars mod installed, the mana bars over units disappeared as well. The first

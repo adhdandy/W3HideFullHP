@@ -1,5 +1,5 @@
 // W3HideFullHP.mix - hides a unit's health bar while its HP is above a threshold,
-// for Warcraft III 1.27b (Game.dll 1.27.1.7085).
+// for Warcraft III 1.26a (Game.dll 1.26.0.6401), 1.27b (1.27.1.7085) and 1.28.5 (1.28.5.7680).
 //
 // A fork of W3ManaBars by Hr0ffT - MIT License - https://github.com/Hr0ffT/W3ManaBars
 // Build: i686-w64-mingw32-gcc -O2 -Wall -shared -static-libgcc -s -o W3HideFullHP.mix src/W3HideFullHP.c -lversion
@@ -41,6 +41,15 @@
 //     before submitting the art, so the frame alpha is applied on the next draw. SetAlpha also recurses into child
 //     frames, which is exactly why the mod writes +0x88 directly instead of calling SetAlpha: the health bar must
 //     fade out while its child mana bar keeps its own alpha.
+//
+// 1.26a: CStatBar vtable 0x6F93E604. SetUnit slot +0x74 is 0x6F364A50; its type 5 jump-table entry calls
+// 0x6F020640, which reads max life (vtable +0x130) and life (vtable +0x12C) and returns their ratio, or 0 when
+// max life is 0.
+// 1.28.5: CStatBar vtable 0x6FAAD83C. SetUnit slot +0x74 is 0x6F40ECB0; its type 5 jump-table entry calls
+// 0x6F3EA820, which reads max life (vtable +0x130) and life (vtable +0x12C) and returns their ratio, or 0 when
+// max life is 0.
+// The 1.26a and 1.28.5 vtables come from upstream W3ManaBars; the type 5 fraction functions were found by
+// disassembling CStatBar::SetUnit in the matching Game.dll and following the type 5 jump-table entry.
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -64,7 +73,9 @@ typedef struct {
     u32 healthFraction;     // thiscall(float* out) on a health bar's widget: life / max life
 } Addrs;
 static const Addrs kAddrs[] = {
+    { 6401, 0x93E604, 0x020640 },   // 1.26a, Game.dll 1.26.0.6401
     { 7085, 0xABCE78, 0x3B6780 },   // 1.27b, Game.dll 1.27.1.7085
+    { 7680, 0xAAD83C, 0x3EA820 },   // 1.28.5, Game.dll 1.28.5.7680
 };
 static const Addrs* A;
 
@@ -192,9 +203,9 @@ static void Install(void)
 
     g_base = (u32)GetModuleHandleA("Game.dll");
     u32 build = GetGameBuild();
-    logf_("W3HideFullHP 1.1  Game.dll build %u", build);
+    logf_("W3HideFullHP 1.2  Game.dll build %u", build);
     for (size_t i = 0; i < sizeof kAddrs / sizeof kAddrs[0]; i++) if (kAddrs[i].build == build) A = &kAddrs[i];
-    if (!g_base || !A) { logf_("unsupported game version, doing nothing (need 1.27b, Game.dll 1.27.1.7085)"); return; }
+    if (!g_base || !A) { logf_("unsupported game version, doing nothing (need 1.26a, 1.27b or 1.28.5)"); return; }
     g_size = ImageSize(g_base);
     u32 vt = g_base + A->vtStatBar;
     if (!g_size || IsBadReadPtr((void*)vt, 0x80)) { logf_("health bar class not found"); return; }

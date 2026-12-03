@@ -1,6 +1,7 @@
 # W3HideFullHP
 
-Hides a unit's health bar while its HP is above a threshold, for **Warcraft III 1.27b** (Game.dll 1.27.1.7085).
+Hides a unit's health bar while its HP is above a threshold, for **Warcraft III 1.26a** (Game.dll 1.26.0.6401),
+**1.27b** (1.27.1.7085) and **1.28.5** (1.28.5.7680).
 
 - A unit at full health shows no health bar at all. Damage it and the bar appears; heal it back and the bar
   disappears again. Default threshold: **95 %**.
@@ -16,7 +17,8 @@ mana bars stay visible even while the health bar above them is hidden.
 
 ## Requirements
 
-- Warcraft III 1.27b, Game.dll **1.27.1.7085**. The mod checks the version and does nothing on any other patch.
+- Warcraft III 1.26a (Game.dll **1.26.0.6401**), 1.27b (**1.27.1.7085**) or 1.28.5 (**1.28.5.7680**). The mod checks
+  the version and does nothing on any other patch.
 
 ## Installation
 
@@ -53,6 +55,9 @@ The mod hooks `Show`. For a unit health bar it reads the same HP fraction the ga
 fraction is above the threshold, it makes the bar's own art transparent: the frame alpha byte (`+0x88`) is set to
 0 and the bar's two art objects (the fill and its black backing) are refreshed through the engine's own
 alpha-recompute slot so the change is picked up immediately. It deliberately does **not** hide the frame.
+
+The `CStatBar` vtable and the game's HP fraction function are looked up per Game.dll build; 1.26a, 1.27b and
+1.28.5 each have a verified entry.
 
 That distinction is what makes the mod work alongside [W3ManaBars](https://github.com/Hr0ffT/W3ManaBars): a
 `CStatBar` is a frame and can have child frames, and hiding a frame also hides its children. W3ManaBars attaches
